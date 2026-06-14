@@ -316,7 +316,7 @@ Address: {row[8]}
         root2.focus_set() 
         root2.transient(master)
 
-        Label(root2, text="Search Employee", fg="white", bg="black",
+        Label(root2, text="Delete Employee", fg="white", bg="black",
               font=("Arial", 14, "bold"), pady=15).place(x=0, y=0, relwidth=1)
         
         Label(root2, text="Enter Employee ID:", bg="#0F172A", fg="white", font=("Arial", 12)).place(x=20, y=60)
@@ -424,7 +424,7 @@ Address: {row[8]}
         root2.focus_set() 
         root2.transient(master)
 
-        Label(root2, text="Search Employee", fg="white", bg="black",
+        Label(root2, text="Update Employee", fg="white", bg="black",
               font=("Arial", 14, "bold"), pady=15).place(x=0, y=0, relwidth=1)
         
         #==============search employee by id=================
