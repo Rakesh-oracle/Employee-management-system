@@ -282,170 +282,167 @@ class SalaryUpdate:
 #==================payroll slip generation==================
 
 
-
-
       def Payroll_window(self, master):
-      
-            self.root2 = Toplevel(master)
-            self.root2.geometry("900x600")
-            self.root2.config(bg="#0F172A")
-            self.root2.title("Employee Payroll Management")
-            self.root2.resizable(False, False)
-            self.root2.grab_set()
+        self.root2 = Toplevel(master)
+        self.root2.geometry("900x600")
+        self.root2.config(bg="#0F172A")
+        self.root2.title("Employee Payroll Management")
+        self.root2.resizable(False, False)
+        self.root2.grab_set()
 
-      # Automatically Create Payroll Table in SQLite if it doesn't exist
-            conn = sqlite3.connect('payroll_data.db')
-            cursor = conn.cursor()
-            cursor.execute("""
-                  CREATE TABLE IF NOT EXISTS salary_slips (
-                        slip_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        emp_id TEXT,
-                        name TEXT,
-                        month TEXT,
-                        basic_salary REAL,
-                        allowances REAL,
-                        deductions REAL,
-                        net_salary REAL
-                  )
-            """)
-            conn.commit()
-            conn.close()
+        # Automatically Create Payroll Table in SQLite if it doesn't exist (For Local Payslip Storage)
+        conn = sqlite3.connect('payroll_data.db')
+        cursor = conn.cursor()
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS salary_slips (
+                slip_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                emp_id TEXT,
+                name TEXT,
+                month TEXT,
+                basic_salary REAL,
+                allowances REAL,
+                deductions REAL,
+                net_salary REAL
+            )
+        """)
+        conn.commit()
+        conn.close()
 
-            # Title
-            Label(self.root2, text="Employee Payroll & Payslip Generator", fg="white", bg="black",
-                  font=("Arial", 14, "bold"), pady=12).place(x=0, y=0, relwidth=1)
+        # Title
+        Label(self.root2, text="Employee Payroll & Payslip Generator", fg="white", bg="black",
+              font=("Arial", 14, "bold"), pady=12).place(x=0, y=0, relwidth=1)
 
-            # ================= LEFT FRAME: INPUT FIELDS =================
-            Label(self.root2, text="Emp ID / Search:", font=("Arial", 11, "bold"), bg="#0F172A", fg="white").place(x=20, y=70)
-            p_search_var = StringVar()
-            p_search_entry = Entry(self.root2, textvariable=p_search_var, font=("Arial", 11), bd=2, relief=SOLID)
-            p_search_entry.place(x=150, y=70, width=120)
+        # ================= LEFT FRAME: INPUT FIELDS =================
+        Label(self.root2, text="Emp ID / Search:", font=("Arial", 11, "bold"), bg="#0F172A", fg="white").place(x=20, y=70)
+        p_search_var = StringVar()
+        p_search_entry = Entry(self.root2, textvariable=p_search_var, font=("Arial", 11), bd=2, relief=SOLID)
+        p_search_entry.place(x=150, y=70, width=120)
 
-            # Form Fields
-            Label(self.root2, text="Employee Name:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=120)
-            p_name = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
-            p_name.place(x=150, y=120, width=180)
+        # Form Fields
+        Label(self.root2, text="Employee Name:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=120)
+        p_name = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
+        p_name.place(x=150, y=120, width=180)
 
-            Label(self.root2, text="Designation:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=160)
-            p_desg = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
-            p_desg.place(x=150, y=160, width=180)
+        # Designation
+        Label(self.root2, text="Designation:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=160)
+        p_desg = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
+        p_desg.place(x=150, y=160, width=180)
 
-            Label(self.root2, text="Select Month:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=200)
-            p_month = ttk.Combobox(self.root2, font=("Arial", 11), state="readonly")
-            p_month['values'] = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
-            p_month.set("January")
-            p_month.place(x=150, y=200, width=180)
+        Label(self.root2, text="Select Month:", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=200)
+        p_month = ttk.Combobox(self.root2, font=("Arial", 11), state="readonly")
+        p_month['values'] = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+        p_month.set("January")
+        p_month.place(x=150, y=200, width=180)
 
-            Label(self.root2, text="Basic Salary (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=250)
-            p_basic = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
-            p_basic.place(x=150, y=250, width=180)
-            p_basic.insert(0, "0")
+        Label(self.root2, text="Basic Salary (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=250)
+        p_basic = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
+        p_basic.place(x=150, y=250, width=180)
+        p_basic.insert(0, "0")
 
-            Label(self.root2, text="Allowances (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=290)
-            p_allow = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
-            p_allow.place(x=150, y=290, width=180)
-            p_allow.insert(0, "0")
+        Label(self.root2, text="Allowances (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=290)
+        p_allow = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
+        p_allow.place(x=150, y=290, width=180)
+        p_allow.insert(0, "0")
 
-            Label(self.root2, text="Deductions (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=330)
-            p_deduct = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
-            p_deduct.place(x=150, y=330, width=180)
-            p_deduct.insert(0, "0")
-
-
-            # ================= RIGHT FRAME: PAYSLIP RECEIPT BOX =================
-            Label(self.root2, text="Generated Payslip:", font=("Arial", 11, "bold"), bg="#0F172A", fg="white").place(x=400, y=50)
-            
-            receipt_txt = Text(self.root2, font=("Courier New", 10), bd=3, relief=GROOVE, bg="white", fg="black")
-            receipt_txt.place(x=400, y=80, width=460, height=420)
-            receipt_txt.insert(END, "\n\t--- Click Generate to View Payslip ---")
+        Label(self.root2, text="Deductions (₹):", font=("Arial", 11), bg="#0F172A", fg="white").place(x=20, y=330)
+        p_deduct = Entry(self.root2, font=("Arial", 11), bd=2, relief=SOLID)
+        p_deduct.place(x=150, y=330, width=180)
+        p_deduct.insert(0, "0")
 
 
-            # ================= BACKEND LOGIC FUNCTIONS =================
-            
-            # 1. Employee Search (MySQL se basic detail uthane ke liye)
-
-            def search_emp_for_payroll():
-                  search_id = p_search_var.get().strip()
-                  if search_id == "":
-                        messagebox.showerror("Error", "Please enter an Employee ID to search", parent=self.root2)
-                        return
-                  try:
-                        import mysql.connector
-                        conn_my = mysql.connector.connect(host='localhost', user='root', password='', database='employee_management')
-                        cursor_my = conn_my.cursor()
-                        
-                        # Smart ID Checker (1 -> 1, 20260001 -> 1)
-                        db_id = int(search_id[4:]) if len(search_id) >= 5 else int(search_id)
-                        
-                        cursor_my.execute("SELECT name, designation FROM employees WHERE id=%s", (db_id,))
-                        row = cursor_my.fetchone()
-                        
-                        if row:
-                              p_name.delete(0, END)
-                              p_desg.delete(0, END)
-                              p_name.insert(0, row[0])
-                              p_desg.insert(0, row[1])
-                        else:
-                              messagebox.showerror("Error", "No Employee found!", parent=self.root2)
-                        conn_my.close()
-                  except Exception as e:
-                        messagebox.showerror("Error", f"Fetch failed: {str(e)}", parent=self.root2)
-
-            # 2. Generate and Save Logic (Using SQLite)
-            def generate_and_save_slip():
-                  try:
-                        basic = float(p_basic.get())
-                        allow = float(p_allow.get())
-                        deduct = float(p_deduct.get())
-                        net_salary = basic + allow - deduct
-
-                        # Receipt text box me slip design karna
-                        receipt_txt.delete("1.0", END)
-                        receipt_txt.insert(END, "\n" + "="*53 + "\n")
-                        receipt_txt.insert(END, f"\t\tCOMPANY NAME PVT. LTD.\n")
-                        receipt_txt.insert(END, f"\t\t   SALARY SLIP ({p_month.get().upper()})\n")
-                        receipt_txt.insert(END, "="*53 + "\n")
-                        receipt_txt.insert(END, f" Employee ID : {p_search_var.get()}\n")
-                        receipt_txt.insert(END, f" Name        : {p_name.get()}\n")
-                        receipt_txt.insert(END, f" Designation : {p_desg.get()}\n")
-                        receipt_txt.insert(END, "-"*53 + "\n")
-                        receipt_txt.insert(END, f" Basic Salary      : ₹ {basic:,.2f}\n")
-                        receipt_txt.insert(END, f" Allowances        : ₹ {allow:,.2f}\n")
-                        receipt_txt.insert(END, f" Deductions        : ₹ {deduct:,.2f}\n")
-                        receipt_txt.insert(END, "-"*53 + "\n")
-                        receipt_txt.insert(END, f" NET PAYABLE SALARY: ₹ {net_salary:,.2f}\n")
-                        receipt_txt.insert(END, "="*53 + "\n")
-                        receipt_txt.insert(END, f"\t\tGenerated on: {datetime.now().strftime('%Y-%m-%d')}\n")
-
-                        # SQLite Database me data save karna
-                        conn_sq = sqlite3.connect('payroll_data.db')
-                        cursor_sq = conn_sq.cursor()
-                        cursor_sq.execute("""
-                        INSERT INTO salary_slips (emp_id, name, month, basic_salary, allowances, deductions, net_salary)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                        """, (p_search_var.get(), p_name.get(), p_month.get(), basic, allow, deduct, net_salary))
-                        conn_sq.commit()
-                        conn_sq.close()
-                        
-                        messagebox.showinfo("Success", "Payslip Generated & Saved in SQLite Database! 👍", parent=self.root2)
-                  except ValueError:
-                        messagebox.showerror("Error", "Salary amounts must be numeric values!", parent=self.root2)
-                  except Exception as e:
-                        messagebox.showerror("Error", f"Failed to save slip: {str(e)}", parent=self.root2)
+        # ================= RIGHT FRAME: PAYSLIP RECEIPT BOX =================
+        Label(self.root2, text="Generated Payslip:", font=("Arial", 11, "bold"), bg="#0F172A", fg="white").place(x=400, y=50)
+        
+        receipt_txt = Text(self.root2, font=("Courier New", 10), bd=3, relief=GROOVE, bg="white", fg="black")
+        receipt_txt.place(x=400, y=80, width=460, height=420)
+        receipt_txt.insert(END, "\n\t--- Click Generate to View Payslip ---")
 
 
-            # ================= BUTTONS =================
-            Button(self.root2, text="Search", font=("Arial", 10, "bold"), bg="#2196F3", fg="white",
-                  command=search_emp_for_payroll).place(x=285, y=68, width=70, height=28)
+        # ================= BACKEND LOGIC FUNCTIONS =================
+        
+        # 1. Employee Search (Ab XAMPP MySQL se connect hoga perfectly)
+        def search_emp_for_payroll():
+            search_id = p_search_var.get().strip()
+            if search_id == "":
+                messagebox.showerror("Error", "Please enter an Employee ID to search", parent=self.root2)
+                return
+            try:
+                
+                conn_my = sqlite3.connect('employee_management.db')
+                cursor_my = conn_my.cursor()
+                
+                # Smart ID Checker (20260001 -> 1, 1 -> 1)
+                db_id = int(search_id[4:]) if len(search_id) >= 5 else int(search_id)
+                
+                # --- FIXED: 'id' ki jagah EmployeeID aur 'name' ki jagah Name kiya hai ---
+                cursor_my.execute("SELECT Name, Designation FROM employees WHERE EmployeeID=?", (db_id,))
+                row = cursor_my.fetchone()
+                
+                if row:
+                    p_name.delete(0, END)
+                    p_desg.delete(0, END)
+                    p_name.insert(0, row[0])
+                    p_desg.insert(0, row[1])
+                else:
+                    messagebox.showerror("Error", "No Employee found!", parent=self.root2)
+                conn_my.close()
+            except Exception as e:
+                messagebox.showerror("Error", f"Fetch failed: {str(e)}", parent=self.root2)
 
-            Button(self.root2, text="Generate & Save", font=("Arial", 12, "bold"), bg="#4CAF50", fg="white",
-                  command=generate_and_save_slip).place(x=30, y=420, width=150, height=40)
+        # 2. Generate and Save Logic (Using SQLite local file)
+        def generate_and_save_slip():
+            try:
+                basic = float(p_basic.get())
+                allow = float(p_allow.get())
+                deduct = float(p_deduct.get())
+                net_salary = basic + allow - deduct
 
-            Button(self.root2, text="Clear", font=("Arial", 12, "bold"), bg="#FF9800", fg="white",
-                  command=lambda: [p_search_var.set(""), p_name.delete(0, END), p_desg.delete(0, END), 
-                                    p_basic.delete(0, END), p_allow.delete(0, END), p_deduct.delete(0, END),
-                                    receipt_txt.delete("1.0", END)]).place(x=200, y=420, width=100, height=40)
-            
+                # Receipt text box me slip design karna
+                receipt_txt.delete("1.0", END)
+                receipt_txt.insert(END, "\n" + "="*53 + "\n")
+                receipt_txt.insert(END, f"\t\tCOMPANY NAME PVT. LTD.\n")
+                receipt_txt.insert(END, f"\t\t   SALARY SLIP ({p_month.get().upper()})\n")
+                receipt_txt.insert(END, "="*53 + "\n")
+                receipt_txt.insert(END, f" Employee ID : {p_search_var.get()}\n")
+                receipt_txt.insert(END, f" Name        : {p_name.get()}\n")
+                receipt_txt.insert(END, f" Designation : {p_desg.get()}\n")
+                receipt_txt.insert(END, "-"*53 + "\n")
+                receipt_txt.insert(END, f" Basic Salary      : ₹ {basic:,.2f}\n")
+                receipt_txt.insert(END, f" Allowances        : ₹ {allow:,.2f}\n")
+                receipt_txt.insert(END, f" Deductions        : ₹ {deduct:,.2f}\n")
+                receipt_txt.insert(END, "-"*53 + "\n")
+                receipt_txt.insert(END, f" NET PAYABLE SALARY: ₹ {net_salary:,.2f}\n")
+                receipt_txt.insert(END, "="*53 + "\n")
+                receipt_txt.insert(END, f"\t\tGenerated on: {datetime.now().strftime('%Y-%m-%d')}\n")
+
+                # SQLite Database me data save karna
+                conn_sq = sqlite3.connect('payroll_data.db')
+                cursor_sq = conn_sq.cursor()
+                cursor_sq.execute("""
+                INSERT INTO salary_slips (emp_id, name, month, basic_salary, allowances, deductions, net_salary)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, (p_search_var.get(), p_name.get(), p_month.get(), basic, allow, deduct, net_salary))
+                conn_sq.commit()
+                conn_sq.close()
+                
+                messagebox.showinfo("Success", "Payslip Generated & Saved in SQLite Database! 👍", parent=self.root2)
+            except ValueError:
+                messagebox.showerror("Error", "Salary amounts must be numeric values!", parent=self.root2)
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to save slip: {str(e)}", parent=self.root2)
+
+
+        # ================= BUTTONS =================
+        Button(self.root2, text="Search", font=("Arial", 10, "bold"), bg="#2196F3", fg="white",
+              command=search_emp_for_payroll).place(x=285, y=68, width=70, height=28)
+
+        Button(self.root2, text="Generate & Save", font=("Arial", 12, "bold"), bg="#4CAF50", fg="white",
+              command=generate_and_save_slip).place(x=30, y=420, width=150, height=40)
+
+        Button(self.root2, text="Clear", font=("Arial", 12, "bold"), bg="#FF9800", fg="white",
+              command=lambda: [p_search_var.set(""), p_name.delete(0, END), p_desg.delete(0, END), 
+                               p_basic.delete(0, END), p_allow.delete(0, END), p_deduct.delete(0, END),
+                               receipt_txt.delete("1.0", END)]).place(x=200, y=420, width=100, height=40)
 
 #================employees directory========================
 

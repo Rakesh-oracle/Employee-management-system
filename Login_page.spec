@@ -2,10 +2,10 @@
 
 
 a = Analysis(
-    ['login_page.py'],
+    ['Login_page.py'],
     pathex=[],
     binaries=[],
-    datas=[('Login_logo.png', '.')],
+    datas=[],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -21,12 +21,12 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='login_page',
+    name='Login_page',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=True,
+    console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
@@ -40,5 +40,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='login_page',
+    name='Login_page',
 )
